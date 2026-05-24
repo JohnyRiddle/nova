@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "./components/layout/AppShell";
+import { installNativeWindowLifecycle } from "./lib/native";
 import { ChatPage } from "./pages/ChatPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { RuntimePage } from "./pages/RuntimePage";
@@ -11,6 +12,10 @@ export type PageKey = "dashboard" | "chat" | "runtime" | "voice" | "security" | 
 
 export default function App() {
   const [activePage, setActivePage] = useState<PageKey>("dashboard");
+
+  useEffect(() => {
+    void installNativeWindowLifecycle();
+  }, []);
 
   const page = useMemo(() => {
     switch (activePage) {

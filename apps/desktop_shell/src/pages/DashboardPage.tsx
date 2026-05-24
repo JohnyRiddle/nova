@@ -4,8 +4,8 @@ import { EventStream } from "../components/nova/EventStream";
 import { HealthCard } from "../components/nova/HealthCard";
 import { RuntimeCard } from "../components/nova/RuntimeCard";
 import { VoiceStatusCard } from "../components/nova/VoiceStatusCard";
-import { RUNTIME_REFRESH_MS } from "../lib/config";
 import { getDashboardData } from "../lib/api";
+import { getAutoRefreshMs } from "../lib/settings";
 import type { ApiState, DashboardData, DashboardStatus, NovaEvent } from "../lib/types";
 
 const initialState: ApiState<DashboardData> = {
@@ -17,12 +17,13 @@ const initialState: ApiState<DashboardData> = {
 
 export function DashboardPage() {
   const [state, setState] = useState<ApiState<DashboardData>>(initialState);
+  const [refreshMs, setRefreshMs] = useState(getAutoRefreshMs());
 
   const load = useCallback(async () => {
     setState((current) => ({ ...current, loading: true }));
     try {
       const data = await getDashboardData();
-      const online = Boolean(data.health || data.overview || data.fullHealth);
+      const online = Boolean(data.health || data.overview || data.fullHealth || data.runtime || data.voice);
       setState({
         data,
         error: online ? null : "Local NOVA API is unavailable",
@@ -41,14 +42,20 @@ export function DashboardPage() {
 
   useEffect(() => {
     void load();
-    const timer = window.setInterval(() => void load(), RUNTIME_REFRESH_MS);
+    const timer = window.setInterval(() => void load(), refreshMs);
     const apiListener = () => void load();
+    const settingsListener = () => {
+      setRefreshMs(getAutoRefreshMs());
+      void load();
+    };
     window.addEventListener("nova-api-base-url-change", apiListener);
+    window.addEventListener("nova-desktop-settings-change", settingsListener);
     return () => {
       window.clearInterval(timer);
       window.removeEventListener("nova-api-base-url-change", apiListener);
+      window.removeEventListener("nova-desktop-settings-change", settingsListener);
     };
-  }, [load]);
+  }, [load, refreshMs]);
 
   const status = useMemo(() => deriveStatus(state.data), [state.data]);
   const events = useMemo(() => deriveEvents(status, state), [status, state]);
@@ -73,9 +80,11 @@ export function DashboardPage() {
 
       {state.error ? (
         <div className="rounded-lg border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-100">
-          {state.error}. Dashboard is running in offline state.
+          {state.error}. Local runtime not detected.
         </div>
       ) : null}
+
+      {!status.online ? <RuntimeLaunchHint /> : null}
 
       <RuntimeCard status={status} />
 
@@ -85,6 +94,19 @@ export function DashboardPage() {
       </div>
 
       <EventStream events={events} />
+    </div>
+  );
+}
+
+function RuntimeLaunchHint() {
+  return (
+    <div className="glass-panel rounded-lg p-5">
+      <div className="text-sm uppercase tracking-[0.18em] text-nova-muted">Local runtime not detected</div>
+      <h3 className="mt-2 text-xl font-semibold">Start NOVA backend manually</h3>
+      <p className="mt-2 text-sm text-nova-muted">The desktop shell does not launch backend processes in this phase.</p>
+      <div className="mt-4 rounded-md border border-nova-border bg-black/30 px-3 py-2 font-mono text-sm text-cyan-100">
+        python -m apps.local_server.main
+      </div>
     </div>
   );
 }

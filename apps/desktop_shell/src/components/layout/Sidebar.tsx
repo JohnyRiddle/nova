@@ -1,6 +1,8 @@
 import { Bot, Gauge, Mic, MessageSquare, Settings, ShieldCheck } from "lucide-react";
 import clsx from "clsx";
 import type { PageKey } from "../../App";
+import { getApiBaseUrl } from "../../lib/config";
+import type { BackendStatus } from "../../lib/useBackendStatus";
 
 const items: Array<{ key: PageKey; label: string; icon: typeof Gauge }> = [
   { key: "dashboard", label: "Dashboard", icon: Gauge },
@@ -13,10 +15,11 @@ const items: Array<{ key: PageKey; label: string; icon: typeof Gauge }> = [
 
 type SidebarProps = {
   activePage: PageKey;
+  backendStatus: BackendStatus;
   onNavigate: (page: PageKey) => void;
 };
 
-export function Sidebar({ activePage, onNavigate }: SidebarProps) {
+export function Sidebar({ activePage, backendStatus, onNavigate }: SidebarProps) {
   return (
     <aside className="relative z-20 flex h-full w-64 shrink-0 flex-col border-r border-nova-border bg-[#080B10]/92 px-4 py-5">
       <div className="mb-8 flex items-center gap-3 px-2">
@@ -50,9 +53,18 @@ export function Sidebar({ activePage, onNavigate }: SidebarProps) {
           );
         })}
       </nav>
-      <div className="mt-auto rounded-lg border border-nova-border bg-white/[0.03] p-3 text-xs text-nova-muted">
+      <div className="mt-auto space-y-3">
+        <div className="rounded-lg border border-nova-border bg-white/[0.03] p-3 text-xs text-nova-muted">
+          Desktop App
+          <div className="mt-1 text-sm font-semibold text-nova-text">
+            {backendStatus.state === "online" ? "Backend Online" : backendStatus.state === "offline" ? "Backend Offline" : "Connecting"}
+          </div>
+          <div className="mt-1 text-[11px]">Last Sync {backendStatus.lastSync ?? "never"}</div>
+        </div>
+        <div className="rounded-lg border border-nova-border bg-white/[0.03] p-3 text-xs text-nova-muted">
         Local API
-        <div className="mt-1 font-mono text-[11px] text-cyan-100">127.0.0.1:8000</div>
+          <div className="mt-1 break-all font-mono text-[11px] text-cyan-100">{getApiBaseUrl()}</div>
+        </div>
       </div>
     </aside>
   );

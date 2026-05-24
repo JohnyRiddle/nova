@@ -1,7 +1,7 @@
 import { RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { safeRequest } from "../lib/api";
-import { RUNTIME_REFRESH_MS } from "../lib/config";
+import { getAutoRefreshMs } from "../lib/settings";
 import type { ApiState, ControlCapability, ControlOverview, FullHealth, RuntimeStatus } from "../lib/types";
 
 type RuntimeData = {
@@ -20,6 +20,7 @@ const initialState: ApiState<RuntimeData> = {
 
 export function RuntimePage() {
   const [state, setState] = useState<ApiState<RuntimeData>>(initialState);
+  const [refreshMs, setRefreshMs] = useState(getAutoRefreshMs());
 
   const load = useCallback(async () => {
     setState((current) => ({ ...current, loading: true }));
@@ -45,14 +46,20 @@ export function RuntimePage() {
 
   useEffect(() => {
     void load();
-    const timer = window.setInterval(() => void load(), RUNTIME_REFRESH_MS);
+    const timer = window.setInterval(() => void load(), refreshMs);
     const apiListener = () => void load();
+    const settingsListener = () => {
+      setRefreshMs(getAutoRefreshMs());
+      void load();
+    };
     window.addEventListener("nova-api-base-url-change", apiListener);
+    window.addEventListener("nova-desktop-settings-change", settingsListener);
     return () => {
       window.clearInterval(timer);
       window.removeEventListener("nova-api-base-url-change", apiListener);
+      window.removeEventListener("nova-desktop-settings-change", settingsListener);
     };
-  }, [load]);
+  }, [load, refreshMs]);
 
   const runtime = state.data?.runtime;
   const overview = state.data?.overview;
@@ -63,6 +70,7 @@ export function RuntimePage() {
     <div className="space-y-5">
       <PageHeader loading={state.loading} lastUpdated={state.lastUpdated} onRefresh={load} />
       {state.error ? <OfflineBanner message={state.error} /> : null}
+      {state.error ? <RuntimeLaunchHint /> : null}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Metric label="Runtime mode" value={runtime?.mode ?? overview?.runtime.mode ?? "offline"} />
@@ -127,5 +135,21 @@ function Metric({ label, value, wide = false }: { label: string; value: string; 
 }
 
 function OfflineBanner({ message }: { message: string }) {
-  return <div className="rounded-lg border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-100">{message}</div>;
+  return (
+    <div className="rounded-lg border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm text-red-100">
+      {message}. Runtime data will refresh automatically when the backend is available.
+    </div>
+  );
+}
+
+function RuntimeLaunchHint() {
+  return (
+    <div className="glass-panel rounded-lg p-5">
+      <div className="text-sm uppercase tracking-[0.18em] text-nova-muted">Local runtime not detected</div>
+      <h3 className="mt-2 text-xl font-semibold">Start manually</h3>
+      <div className="mt-4 rounded-md border border-nova-border bg-black/30 px-3 py-2 font-mono text-sm text-cyan-100">
+        python -m apps.local_server.main
+      </div>
+    </div>
+  );
 }
