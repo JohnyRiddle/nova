@@ -1,0 +1,184 @@
+body {
+  margin: 0;
+  font-family: Segoe UI, Arial, sans-serif;
+  background: #101418;
+  color: #e8eef4;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid #2d3742;
+  background: #0c1118;
+  color: #e8eef4;
+  padding: 8px;
+  font: inherit;
+}
+
+button {
+  border: 1px solid #3d7fbd;
+  background: #1f5f9d;
+  color: white;
+  padding: 8px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+
+label {
+  color: #9aa7b4;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+h1 {
+  font-size: 28px;
+  margin: 0 0 24px;
+  font-weight: 650;
+}
+
+section {
+  border-top: 1px solid #2d3742;
+  padding: 18px 0;
+}
+
+h2 {
+  font-size: 16px;
+  margin: 0 0 12px;
+  color: #9fc2ff;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+
+dt {
+  color: #9aa7b4;
+}
+
+dd {
+  margin: 0;
+  word-break: break-word;
+}
+
+.status {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #1e5f3e;
+}
+
+.warning {
+  background: #6a4a16;
+}
+
+.muted {
+  color: #9aa7b4;
+}
+
+.audit-list {
+  display: grid;
+  gap: 8px;
+}
+
+.audit-item {
+  padding: 8px 0;
+  border-top: 1px solid #202932;
+}
+
+.memory-toolbar {
+  display: grid;
+  grid-template-columns: 1.4fr 150px 120px auto auto auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.inline-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inline-check input {
+  width: auto;
+}
+
+.memory-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.memory-node-list {
+  border: 1px solid #2d3742;
+  max-height: 560px;
+  overflow: auto;
+}
+
+.memory-node-item {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #2d3742;
+  background: transparent;
+  color: #e8eef4;
+  text-align: left;
+  padding: 10px;
+}
+
+.memory-node-item.active {
+  background: #17304a;
+}
+
+.memory-node-item small {
+  display: block;
+  margin-top: 4px;
+  color: #9aa7b4;
+}
+
+.memory-detail {
+  display: grid;
+  gap: 10px;
+}
+
+.memory-detail label {
+  display: grid;
+  gap: 5px;
+}
+
+.memory-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.danger-button {
+  border-color: #9a4545;
+  background: #6b2626;
+}
+
+.memory-export {
+  max-height: 360px;
+  overflow: auto;
+  border: 1px solid #2d3742;
+  padding: 12px;
+  background: #0c1118;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 640px) {
+  dl {
+    grid-template-columns: 1fr;
+  }
+
+  .memory-toolbar,
+  .memory-layout {
+    grid-template-columns: 1fr;
+  }
+}

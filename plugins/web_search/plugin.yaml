@@ -1,0 +1,29 @@
+plugin_id: web_search
+name: Web Search Plugin
+version: 0.1.0
+description: Safe web search plugin for NOVA
+entrypoint: plugin:WebSearchPlugin
+trust_level: limited
+
+capabilities:
+  - id: plugin.web_search.search
+    description: Search the web safely
+    risk_level: medium
+
+  - id: plugin.web_search.status
+    description: Show web plugin status
+    risk_level: low
+
+  - id: plugin.web_search.summarize
+    description: Summarize web search results safely
+    risk_level: medium
+
+commands:
+  - command: /web search
+    capability: plugin.web_search.search
+
+  - command: /web status
+    capability: plugin.web_search.status
+
+  - command: /web summarize
+    capability: plugin.web_search.summarize

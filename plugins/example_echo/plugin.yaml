@@ -1,0 +1,15 @@
+plugin_id: example_echo
+name: Example Echo Plugin
+version: 0.1.0
+description: Simple safe echo plugin for NOVA
+entrypoint: plugin:ExampleEchoPlugin
+trust_level: limited
+
+capabilities:
+  - id: plugin.example_echo.echo
+    description: Echo input text safely
+    risk_level: low
+
+commands:
+  - command: /plugin echo
+    capability: plugin.example_echo.echo

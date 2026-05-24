@@ -1,0 +1,9 @@
+{
+  "name": "NOVA Web",
+  "short_name": "NOVA",
+  "start_url": "/web",
+  "display": "standalone",
+  "background_color": "#090b10",
+  "theme_color": "#111827",
+  "icons": []
+}

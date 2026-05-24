@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>__NOVA_WEB_TITLE__</title>
+  <link rel="manifest" href="/web/manifest.webmanifest">
+  <link rel="icon" href="/web/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/web/web.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">NOVA Runtime</p>
+        <h1>NOVA Web</h1>
+      </div>
+      <nav class="top-actions">
+        <a id="control-link" href="/control">Control</a>
+      </nav>
+    </header>
+
+    <section id="runtime-status" class="status-panel" aria-live="polite">
+      <div>
+        <span class="label">Runtime</span>
+        <strong id="runtime-state">loading</strong>
+      </div>
+      <div>
+        <span class="label">Mode</span>
+        <strong id="runtime-mode">unknown</strong>
+      </div>
+      <div>
+        <span class="label">LLM</span>
+        <strong id="llm-state">unknown</strong>
+      </div>
+      <div>
+        <span class="label">CPU</span>
+        <strong id="cpu-mode">unknown</strong>
+      </div>
+    </section>
+
+    <section class="voice-panel" aria-label="Voice runtime MVP">
+      <div>
+        <span class="label">Voice</span>
+        <strong id="voice-state">loading</strong>
+      </div>
+      <div>
+        <span class="label">Input</span>
+        <strong id="voice-input-state">idle</strong>
+      </div>
+      <div>
+        <span class="label">Duration</span>
+        <strong id="voice-duration">0.0s</strong>
+      </div>
+      <div>
+        <span class="label">Format</span>
+        <strong id="voice-format">unknown</strong>
+      </div>
+      <div>
+        <span class="label">TTS</span>
+        <strong id="voice-tts-state">unknown</strong>
+      </div>
+      <div class="voice-actions">
+        <button id="voice-record-start-button" type="button" class="secondary">Start recording</button>
+        <button id="voice-record-stop-button" type="button" class="secondary" disabled>Stop and send</button>
+        <button id="voice-record-cancel-button" type="button" class="secondary danger" disabled>Cancel</button>
+        <button id="voice-push-button" type="button" class="secondary">Text voice test</button>
+      </div>
+      <div class="voice-result">
+        <span class="label">Last voice result</span>
+        <strong id="voice-last-result">none</strong>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="NOVA web workspace">
+      <aside class="session-sidebar" aria-label="Chat sessions">
+        <div class="sidebar-header">
+          <strong>Chats</strong>
+          <button id="new-chat-button" type="button" class="secondary">New</button>
+        </div>
+        <div id="session-list" class="session-list"></div>
+      </aside>
+
+      <section class="chat-shell" aria-label="NOVA chat">
+        <div class="chat-header">
+          <strong id="current-session-title">New Chat</strong>
+          <div class="chat-actions">
+            <button id="clear-button" type="button" class="secondary">Clear</button>
+            <button id="delete-button" type="button" class="secondary danger">Delete</button>
+          </div>
+        </div>
+        <div id="message-list" class="message-list" aria-live="polite"></div>
+        <form id="chat-form" class="composer">
+          <textarea id="message-input" name="message" rows="3" maxlength="12000" placeholder="Type a message for NOVA"></textarea>
+          <div class="composer-actions">
+            <button id="send-button" type="submit">Send</button>
+          </div>
+          <p id="composer-hint" class="hint">Enter sends. Ctrl+Enter inserts a new line. History is stored on this NOVA node.</p>
+        </form>
+      </section>
+    </section>
+  </main>
+  <dialog id="memory-dialog" class="memory-dialog">
+    <form id="memory-form" method="dialog" class="memory-form">
+      <header class="memory-dialog-header">
+        <strong>Save to Memory</strong>
+        <button id="memory-cancel-button" type="button" class="secondary">Cancel</button>
+      </header>
+      <label>
+        Type
+        <select id="memory-type" name="type">
+          <option value="fact">fact</option>
+          <option value="project">project</option>
+          <option value="preference">preference</option>
+          <option value="device">device</option>
+          <option value="task">task</option>
+          <option value="concept">concept</option>
+        </select>
+      </label>
+      <label>
+        Title
+        <input id="memory-title" name="title" type="text" maxlength="120" required>
+      </label>
+      <label>
+        Tags
+        <input id="memory-tags" name="tags" type="text" placeholder="nova, project">
+      </label>
+      <label>
+        Confidence
+        <input id="memory-confidence" name="confidence" type="number" min="0" max="1" step="0.05" value="1">
+      </label>
+      <label>
+        Content
+        <textarea id="memory-content" name="content" rows="6" required></textarea>
+      </label>
+      <div class="composer-actions">
+        <button id="memory-save-button" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="/web/web.js"></script>
+</body>
+</html>

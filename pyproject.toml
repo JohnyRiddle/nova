@@ -1,0 +1,38 @@
+[project]
+name = "nova-ai"
+version = "0.1.0"
+description = "NOVA local personal AI assistant foundation."
+requires-python = ">=3.11"
+dependencies = [
+    "jsonlines>=4.0.0",
+    "pydantic>=2.7.0",
+    "PySide6-Essentials>=6.7.0",
+    "PyYAML>=6.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+voice = [
+    "faster-whisper>=1.0.0",
+    "sounddevice>=0.4.6",
+    "soundfile>=0.12.1",
+]
+voice-tts = [
+    "torch",
+]
+server = [
+    "fastapi>=0.110.0",
+    "uvicorn>=0.27.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.setuptools.package-data]
+"nova_core.config" = ["default.yaml"]
+
+[tool.setuptools.packages.find]
+include = ["apps*", "nova_core*"]

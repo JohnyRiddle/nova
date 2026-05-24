@@ -1,0 +1,14 @@
+.nova/
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+apps/desktop_shell/node_modules/
+apps/desktop_shell/dist/
+apps/desktop_shell/src-tauri/target/
+apps/desktop_shell/nova-dashboard-qa.png

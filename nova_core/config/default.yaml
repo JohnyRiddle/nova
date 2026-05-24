@@ -1,0 +1,280 @@
+profile: local
+nova_home: ~/.nova
+portable_state_enabled: true
+data_dir: .nova
+
+assistant:
+  name: NOVA
+  language: ru
+
+security:
+  local_only: true
+  require_confirmation_for_high_risk: true
+
+llm:
+  provider: ollama
+  model: qwen2.5:7b-instruct
+  default_model: qwen2.5:7b-instruct
+  timeout_seconds: 120
+  max_tokens: 512
+  temperature: 0.3
+  max_prompt_chars: 12000
+  allow_cloud: false
+
+ollama:
+  base_url: http://127.0.0.1:11434
+  model: qwen2.5:7b-instruct
+  health_endpoint: /api/tags
+  chat_endpoint: /api/chat
+  generate_endpoint: /api/generate
+  cpu_mode: true
+
+model_profiles:
+  fast:
+    provider: ollama
+    model: qwen2.5:3b
+    purpose: quick_tasks
+  balanced:
+    provider: ollama
+    model: qwen2.5:7b-instruct
+    purpose: general_reasoning
+  coding:
+    provider: ollama
+    model: qwen2.5-coder:7b
+    purpose: code_generation
+  fallback:
+    provider: dummy
+    model: dummy
+    purpose: tests_and_offline_fallback
+
+openai:
+  model: gpt-4o-mini
+  api_key_env: OPENAI_API_KEY
+
+voice:
+  enabled: false
+  stt_provider: dummy
+  tts_provider: dummy
+  wake_word_enabled: false
+  wake_word: nova
+  input_mode: manual
+  output_enabled: true
+  microphone_provider: sounddevice
+  recording_enabled: false
+  recording_dir: ./data/voice/recordings
+  recording_sample_rate: 16000
+  recording_channels: 1
+  max_record_seconds: 30
+  delete_temp_recordings: true
+  faster_whisper:
+    model_size: small
+    device: cpu
+    compute_type: int8
+    language: ru
+  silero:
+    language: ru
+    speaker: aidar
+    sample_rate: 48000
+    device: cpu
+
+voice_runtime:
+  enabled: true
+  mode: push_to_talk
+  stt_provider: dummy
+  tts_provider: system
+  tts_fallback_provider: dummy
+  tts_fallback_enabled: true
+  max_audio_seconds: 30
+  max_upload_bytes: 10485760
+  upload_dir: voice/uploads
+  allowed_upload_extensions:
+    - .wav
+    - .webm
+    - .mp3
+    - .m4a
+    - .ogg
+  delete_uploaded_audio: true
+  max_transcript_chars: 4000
+  speak_responses: true
+  save_to_chat_history: true
+  default_source: voice
+
+stt:
+  whisper_cpp:
+    enabled: true
+    binary_path: null
+    model_path: null
+    threads: 8
+    language: ru
+    translate: false
+
+tts:
+  system:
+    enabled: true
+    engine: pyttsx3
+    voice: null
+    rate: 180
+    volume: 1.0
+    save_audio: false
+    audio_dir: voice/audio
+
+memory:
+  enabled: true
+  storage_path: ./data/memory/memory.json
+  require_confirmation_for_write: true
+  require_confirmation_for_sensitive: true
+  max_item_length: 2000
+
+agents:
+  enabled: true
+  default_planner: planner
+  allow_system_agent: false
+  enabled_agents:
+    - planner
+    - memory
+    - voice
+    - security
+    - system
+    - plugin
+
+system:
+  enabled: true
+  allow_arbitrary_shell: false
+  require_confirmation_for_apps: false
+  require_confirmation_for_urls: false
+  allowed_apps:
+    browser:
+      display_name: Browser
+      command: start
+      args:
+        - https://www.google.com
+    vscode:
+      display_name: Visual Studio Code
+      command: code
+      args: []
+    notepad:
+      display_name: Notepad
+      command: notepad
+      args: []
+  allowed_urls:
+    google:
+      display_name: Google
+      url: https://www.google.com
+    github:
+      display_name: GitHub
+      url: https://github.com
+
+tools:
+  enabled: true
+  allowed_directories: []
+  allowed_commands: {}
+  require_confirmation_for_write: true
+  require_confirmation_for_command: true
+
+plugins:
+  enabled: true
+  plugins_path: ./plugins
+  allow_dynamic_import: true
+  allow_remote_plugins: false
+  require_manifest: true
+  disabled_plugins: []
+  enabled_plugins:
+    - example_echo
+    - web_search
+
+web:
+  enabled: true
+  provider: mock
+  max_results: 5
+  timeout_seconds: 10
+  allow_open_urls: false
+  allow_downloads: false
+  allowed_domains: []
+  blocked_domains: []
+  summarize_enabled: true
+  summarize_max_results: 5
+  summarize_max_snippet_chars: 500
+  summarize_include_urls: true
+  summarize_provider_requires_permission: true
+
+runtime_api:
+  enabled: false
+  host: 127.0.0.1
+  port: 8000
+  allow_remote: false
+  mode: local
+  runtime_id: nova-laptop-main
+  node_type: laptop
+  api_prefix: /api/v1
+
+server:
+  enabled: false
+  host: 127.0.0.1
+  port: 8765
+  allow_remote: false
+  api_prefix: /api/v1
+
+desktop:
+  runtime_mode: server
+  server_base_url: http://127.0.0.1:8000
+  request_timeout_seconds: 30
+  fallback_to_in_process: true
+
+control_panel:
+  enabled: true
+  bind_local_only: true
+  expose_config: true
+  audit_recent_limit: 50
+
+web_client:
+  enabled: true
+  bind_local_only: true
+  title: NOVA Web
+  default_route: /web
+  request_timeout_seconds: 120
+  max_message_chars: 12000
+  show_runtime_status: true
+  show_control_link: true
+
+chat_history:
+  enabled: true
+  storage: file
+  sessions_dir: conversations/sessions
+  max_sessions: 200
+  max_messages_per_session: 500
+  max_message_chars: 12000
+  auto_title: true
+
+memory_graph:
+  enabled: true
+  storage: file
+  graph_dir: memory/graph
+  max_nodes: 10000
+  max_edges: 50000
+  allow_manual_write: true
+  allow_auto_extraction: false
+  allow_delete: true
+  archive_instead_of_delete: true
+
+memory_recall:
+  enabled: true
+  max_nodes: 5
+  max_context_chars: 2000
+  min_query_chars: 3
+  include_types:
+    - preference
+    - project
+    - fact
+    - device
+    - task
+    - concept
+
+logging:
+  level: INFO
+
+identity:
+  device_id_path: .nova/device_identity.json
+
+audit:
+  enabled: true
+  log_path: .nova/audit/audit.jsonl

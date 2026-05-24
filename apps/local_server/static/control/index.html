@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NOVA Runtime Control Panel</title>
+  <link rel="stylesheet" href="/control/control.css">
+</head>
+<body>
+  <main>
+    <h1>NOVA Runtime Control Panel</h1>
+    <section>
+      <h2>Overview</h2>
+      <dl id="overview">
+        <dt>Runtime</dt><dd class="muted">loading</dd>
+      </dl>
+    </section>
+    <section>
+      <h2>Inventory</h2>
+      <dl>
+        <dt>Tools</dt><dd id="tools">loading</dd>
+        <dt>Capabilities</dt><dd id="capabilities">loading</dd>
+        <dt>Memory graph</dt><dd id="memory-graph">loading</dd>
+        <dt>Voice runtime</dt><dd id="voice-runtime">loading</dd>
+      </dl>
+    </section>
+    <section>
+      <h2>Health</h2>
+      <dl id="health">
+        <dt>Status</dt><dd class="muted">loading</dd>
+      </dl>
+    </section>
+    <section>
+      <h2>Recent Audit</h2>
+      <div id="audit" class="muted">loading</div>
+    </section>
+    <section id="memory-browser">
+      <h2>Memory Browser</h2>
+      <div class="memory-toolbar">
+        <input id="memory-search" type="search" placeholder="Search memory">
+        <select id="memory-type-filter">
+          <option value="">all types</option>
+          <option value="person">person</option>
+          <option value="project">project</option>
+          <option value="device">device</option>
+          <option value="preference">preference</option>
+          <option value="fact">fact</option>
+          <option value="task">task</option>
+          <option value="system">system</option>
+          <option value="concept">concept</option>
+          <option value="location">location</option>
+          <option value="organization">organization</option>
+        </select>
+        <input id="memory-tag-filter" type="search" placeholder="Tag">
+        <label class="inline-check"><input id="memory-archived-filter" type="checkbox"> archived</label>
+        <button id="memory-refresh-button" type="button">Refresh</button>
+        <button id="memory-export-button" type="button">Export JSON</button>
+      </div>
+      <div id="memory-stats" class="muted">loading stats</div>
+      <div class="memory-layout">
+        <div id="memory-node-list" class="memory-node-list"></div>
+        <form id="memory-detail-form" class="memory-detail">
+          <input id="memory-node-id" type="hidden">
+          <label>Title<input id="memory-node-title" type="text"></label>
+          <label>Type<input id="memory-node-type" type="text" disabled></label>
+          <label>Tags<input id="memory-node-tags" type="text"></label>
+          <label>Confidence<input id="memory-node-confidence" type="number" min="0" max="1" step="0.05"></label>
+          <label>Content<textarea id="memory-node-content" rows="8"></textarea></label>
+          <div class="memory-actions">
+            <button id="memory-save-node-button" type="submit">Save changes</button>
+            <button id="memory-archive-node-button" type="button" class="danger-button">Archive/Delete</button>
+          </div>
+          <h3>Edges</h3>
+          <div id="memory-node-edges" class="muted">Select a node</div>
+        </form>
+      </div>
+      <pre id="memory-export-output" class="memory-export" hidden></pre>
+    </section>
+  </main>
+  <script src="/control/control.js"></script>
+</body>
+</html>

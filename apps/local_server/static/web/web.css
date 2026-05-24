@@ -1,0 +1,401 @@
+:root {
+  color-scheme: dark;
+  --bg: #090b10;
+  --panel: #111821;
+  --panel-2: #151f2b;
+  --line: #253142;
+  --text: #edf3fb;
+  --muted: #97a7bb;
+  --accent: #77b7ff;
+  --ok: #43c283;
+  --warn: #f0b75d;
+  --bad: #f27979;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Segoe UI, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.app-shell {
+  width: min(1040px, 100%);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 24px;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 16px;
+}
+
+.topbar,
+.status-panel,
+.voice-panel,
+.chat-shell {
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+a {
+  color: var(--accent);
+}
+
+.status-panel {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  overflow: hidden;
+}
+
+.status-panel > div {
+  padding: 14px;
+  background: var(--panel-2);
+}
+
+.voice-panel {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(100px, auto)) 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--panel-2);
+}
+
+.voice-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.voice-actions button {
+  padding: 7px 10px;
+}
+
+.voice-result {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+
+.label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.workspace {
+  min-height: 520px;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 16px;
+}
+
+.session-sidebar,
+.chat-shell {
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.session-sidebar {
+  min-height: 520px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+}
+
+.sidebar-header,
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-2);
+}
+
+.session-list {
+  overflow: auto;
+}
+
+.session-item {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  padding: 12px;
+}
+
+.session-item.active {
+  background: #17304a;
+}
+
+.session-title {
+  display: block;
+  font-weight: 600;
+}
+
+.session-meta {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.chat-shell {
+  min-height: 520px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.message-list {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+}
+
+.message {
+  max-width: 78%;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  line-height: 1.45;
+}
+
+.message-content {
+  white-space: pre-wrap;
+}
+
+.message-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.message-actions button {
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.message-memory {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.message-memory summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.message-memory-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.memory-node-chip {
+  width: 100%;
+  border-color: var(--line);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.memory-node-detail {
+  border: 1px solid var(--line);
+  background: #0c1118;
+  color: var(--muted);
+  padding: 8px;
+  white-space: pre-wrap;
+}
+
+.message.user {
+  align-self: flex-end;
+  border-color: #2f6fa5;
+}
+
+.message.assistant {
+  align-self: flex-start;
+}
+
+.message.system {
+  align-self: center;
+  max-width: 92%;
+  color: var(--muted);
+}
+
+.composer {
+  border-top: 1px solid var(--line);
+  padding: 14px;
+  background: var(--panel-2);
+}
+
+textarea {
+  width: 100%;
+  min-height: 84px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  background: #0c1118;
+  color: var(--text);
+  padding: 12px;
+  font: inherit;
+}
+
+input,
+select {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: #0c1118;
+  color: var(--text);
+  padding: 10px;
+  font: inherit;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.composer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+button {
+  border: 1px solid #4c8ed0;
+  background: #1f6fb2;
+  color: white;
+  padding: 9px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.secondary {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--text);
+}
+
+button.danger {
+  color: var(--bad);
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 10px 0 0;
+}
+
+.memory-dialog {
+  width: min(640px, calc(100vw - 24px));
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  padding: 0;
+}
+
+.memory-dialog::backdrop {
+  background: rgba(0, 0, 0, .66);
+}
+
+.memory-form {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+
+.memory-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.ok {
+  color: var(--ok);
+}
+
+.warn {
+  color: var(--warn);
+}
+
+.bad {
+  color: var(--bad);
+}
+
+@media (max-width: 760px) {
+  .app-shell {
+    padding: 12px;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .status-panel {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .voice-panel {
+    align-items: stretch;
+    grid-template-columns: 1fr;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .session-sidebar {
+    min-height: 180px;
+  }
+
+  .message {
+    max-width: 94%;
+  }
+}
