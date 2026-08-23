@@ -20,6 +20,11 @@ llm:
   temperature: 0.3
   max_prompt_chars: 12000
   allow_cloud: false
+  routing:
+    default_strategy: local_first
+    allow_cloud_fallback: false
+    require_confirmation_for_cloud: true
+    private_tasks_local_only: true
 
 ollama:
   base_url: http://127.0.0.1:11434
@@ -120,6 +125,13 @@ tts:
 
 memory:
   enabled: true
+  storage_backend: json
+  local_only_by_default: true
+  audit_reads: true
+  audit_writes: true
+  default_privacy_level: private
+  default_retention_policy: persistent
+  allow_cloud_memory_context: false
   storage_path: ./data/memory/memory.json
   require_confirmation_for_write: true
   require_confirmation_for_sensitive: true
@@ -127,6 +139,8 @@ memory:
 
 agents:
   enabled: true
+  orchestration_enabled: true
+  default_agent: general_agent
   default_planner: planner
   allow_system_agent: false
   enabled_agents:
@@ -136,6 +150,24 @@ agents:
     - security
     - system
     - plugin
+
+tasks:
+  task_graph_enabled: true
+  deterministic_planning: true
+  parallel_execution: false
+  stop_on_failure: true
+  graph_enabled: true
+  max_nodes: 24
+
+state:
+  enabled: true
+  auto_backup: true
+  startup_snapshot: true
+  shutdown_snapshot: true
+  max_backups: 10
+  integrity_checks: true
+  recovery_enabled: true
+  atomic_writes: true
 
 system:
   enabled: true

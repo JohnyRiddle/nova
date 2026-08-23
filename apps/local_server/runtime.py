@@ -19,19 +19,20 @@ from nova_core.agents import (
     SystemAgent,
     VoiceAgent,
 )
+from nova_core.agents.orchestrator import AgentOrchestrator
 from nova_core.audit import AuditDecision, AuditLogger, AuditRecord
 from nova_core.chat import ChatHistoryService
 from nova_core.config import AppSettings, load_settings
 from nova_core.events import BaseEvent, EventBus, EventType
 from nova_core.identity import DeviceIdentityStore, Session, SessionManager
 from nova_core.llm import LLMService
-from nova_core.memory import MemoryGovernance, MemoryService, MemoryStore
+from nova_core.memory import MemoryGovernance, MemoryPolicy, MemoryService, MemoryStore
 from nova_core.memory_graph import MemoryGraphService, MemoryRecallService
 from nova_core.permissions import PermissionEngine
 from nova_core.permissions.confirmation import StaticConfirmationProvider
 from nova_core.plugins import PluginLoader, PluginRegistry, PluginRuntime
 from nova_core.security import RiskLevel
-from nova_core.state import PortableState, build_portable_state
+from nova_core.state import BackupManager, PortableState, RecoveryManager, StateIntegrityChecker, StateService, StateStore, build_portable_state
 from nova_core.system import SafeCommandExecutor, load_commands_from_settings
 from nova_core.tools import ToolRegistry, create_default_tool_registry
 from nova_core.voice import VoicePipeline, VoiceState, create_microphone_recorder, create_stt_provider, create_tts_provider
@@ -63,6 +64,7 @@ class ServerRuntime:
     voice_pipeline: VoicePipeline
     system_executor: SafeCommandExecutor
     agent_runtime: AgentRuntime
+    agent_orchestrator: AgentOrchestrator | None
     actor_id: str
     device_id: str
     plugin_runtime: PluginRuntime
@@ -73,6 +75,7 @@ class ServerRuntime:
     memory_graph_service: MemoryGraphService | None = None
     memory_recall_service: MemoryRecallService | None = None
     voice_runtime: VoiceRuntime | None = None
+    state_service: StateService | None = None
 
     @property
     def node(self) -> RuntimeNode:
@@ -132,6 +135,15 @@ class ServerRuntime:
     async def publish_api(self, event_type: EventType, payload: dict) -> None:
         await self.event_bus.publish(BaseEvent(source="local_server", event_type=event_type, payload=payload))
 
+    def create_shutdown_snapshot(self) -> None:
+        if self.state_service is None or not self.settings.state.shutdown_snapshot:
+            return
+        try:
+            self.state_service.create_snapshot("shutdown")
+            self.state_service.cleanup_old_backups()
+        except Exception:
+            return
+
 
 def validate_runtime_api_settings(settings: AppSettings) -> None:
     api = settings.runtime_api
@@ -173,6 +185,10 @@ def build_server_runtime(settings: AppSettings | None = None) -> ServerRuntime:
     )
     memory_service = MemoryService(
         store=MemoryStore(settings.memory.storage_path),
+        policy=MemoryPolicy(
+            local_only_by_default=settings.memory.local_only_by_default,
+            allow_cloud_memory_context=settings.memory.allow_cloud_memory_context,
+        ),
         governance=MemoryGovernance(
             max_item_length=settings.memory.max_item_length,
             require_confirmation_for_write=settings.memory.require_confirmation_for_write,
@@ -183,7 +199,18 @@ def build_server_runtime(settings: AppSettings | None = None) -> ServerRuntime:
         event_bus=event_bus,
         confirmation_provider=StaticConfirmationProvider(approved=True),
         enabled=settings.memory.enabled,
+        audit_reads=settings.memory.audit_reads,
+        audit_writes=settings.memory.audit_writes,
+        default_privacy_level=settings.memory.default_privacy_level,
+        default_retention_policy=settings.memory.default_retention_policy,
     )
+    state_service = _build_state_service(settings, portable_state, audit_logger, memory_service)
+    if state_service is not None and settings.state.startup_snapshot:
+        try:
+            state_service.create_snapshot("startup")
+            state_service.cleanup_old_backups()
+        except Exception:
+            state_service = None
     voice_state = VoiceState(
         enabled=settings.voice.enabled,
         wake_word_enabled=settings.voice.wake_word_enabled,
@@ -279,6 +306,18 @@ def build_server_runtime(settings: AppSettings | None = None) -> ServerRuntime:
     ]:
         registry.register(agent)
     agent_runtime = AgentRuntime(registry=registry, planner=planner, context=agent_context)
+    agent_orchestrator = (
+        AgentOrchestrator(
+            settings=settings,
+            registry=registry,
+            permission_engine=permission_engine,
+            llm_service=llm_service,
+            memory_service=memory_service,
+            audit_logger=audit_logger,
+        )
+        if settings.agents.orchestration_enabled
+        else None
+    )
     return ServerRuntime(
         settings=settings,
         session=session,
@@ -298,10 +337,53 @@ def build_server_runtime(settings: AppSettings | None = None) -> ServerRuntime:
         memory_graph_service=memory_graph_service,
         memory_recall_service=memory_recall_service,
         voice_runtime=voice_runtime,
+        state_service=state_service,
         agent_runtime=agent_runtime,
+        agent_orchestrator=agent_orchestrator,
         actor_id=str(session.user_id),
         device_id=str(device.device_id),
     )
+
+
+def _build_state_service(
+    settings: AppSettings,
+    portable_state: PortableState,
+    audit_logger: AuditLogger,
+    memory_service: MemoryService,
+) -> StateService | None:
+    if not settings.state.enabled:
+        return None
+    try:
+        state_dir = portable_state.nova_home / "state"
+        checker = StateIntegrityChecker(state_dir / "snapshots")
+        store = StateStore(state_dir, integrity_checker=checker, atomic_writes=settings.state.atomic_writes)
+        runtime_context = {
+            "runtime_version": "phase-38",
+            "memory_summary": {"enabled": settings.memory.enabled, "backend": settings.memory.storage_backend},
+            "active_tasks": [],
+            "config_summary": {
+                "profile": settings.profile,
+                "runtime_id": settings.runtime_api.runtime_id,
+                "state_enabled": settings.state.enabled,
+            },
+            "metadata": {"local_only": True},
+        }
+        backup_manager = BackupManager(store)
+        recovery_manager = RecoveryManager(store, memory_path=settings.memory.storage_path)
+        service = StateService(
+            store=store,
+            backup_manager=backup_manager,
+            recovery_manager=recovery_manager,
+            integrity_checker=checker,
+            audit_logger=audit_logger,
+            runtime_context=runtime_context,
+            enabled=settings.state.enabled,
+            max_backups=settings.state.max_backups,
+        )
+        service.backup_manager.snapshot_factory = service._build_snapshot
+        return service
+    except Exception:
+        return None
 
 
 def publish_server_started(runtime: ServerRuntime) -> None:

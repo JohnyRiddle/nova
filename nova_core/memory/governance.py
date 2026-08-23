@@ -32,7 +32,11 @@ class MemoryGovernance:
         return self.require_confirmation_for_write
 
     def can_share_with_cloud(self, item: MemoryItem) -> bool:
-        return item.sensitivity not in {MemorySensitivity.SENSITIVE, MemorySensitivity.CRITICAL}
+        return item.sensitivity not in {
+            MemorySensitivity.PRIVATE,
+            MemorySensitivity.SENSITIVE,
+            MemorySensitivity.CRITICAL,
+        }
 
     def safe_details(self, item: MemoryItem) -> dict:
         return {

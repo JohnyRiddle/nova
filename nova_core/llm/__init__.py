@@ -11,6 +11,7 @@ from nova_core.llm.errors import (
 )
 from nova_core.llm.ollama import OllamaProvider
 from nova_core.llm.openai_provider import OpenAIProvider
+from nova_core.llm.router import ModelRouter, RoutingDecision
 from nova_core.llm.service import LLMService
 
 __all__ = [
@@ -23,6 +24,8 @@ __all__ = [
     "LLMResponseError",
     "LLMService",
     "LLMTimeoutError",
+    "ModelRouter",
     "OllamaProvider",
     "OpenAIProvider",
+    "RoutingDecision",
 ]

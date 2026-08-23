@@ -8,7 +8,9 @@ from nova_core.identity import DeviceIdentityStore, SessionManager
 from nova_core.memory import (
     MemoryGovernance,
     MemoryGovernanceError,
+    MemoryItem,
     MemoryPermissionError,
+    MemoryPolicy,
     MemorySensitivity,
     MemoryService,
     MemoryStore,
@@ -40,6 +42,7 @@ def make_service(tmp_path, *, confirmation=True, permission_engine=None, enabled
     event_bus = EventBus()
     service = MemoryService(
         store=MemoryStore(tmp_path / "memory.json"),
+        policy=MemoryPolicy(),
         governance=MemoryGovernance(max_item_length=50),
         permission_engine=permission_engine or PermissionEngine(audit_logger),
         audit_logger=audit_logger,
@@ -143,3 +146,61 @@ def test_memory_disabled_rejects_actions(tmp_path) -> None:
 
     with pytest.raises(MemoryPermissionError):
         service.recall(session)
+
+
+def test_memory_service_remember_creates_memory_item_without_session(tmp_path) -> None:
+    service = MemoryService(store=MemoryStore(tmp_path / "memory.json"), policy=MemoryPolicy())
+
+    item = service.remember("hello", memory_type="project", tags=["nova"], metadata={"x": 1})
+
+    assert isinstance(item, MemoryItem)
+    assert item.memory_type == "project"
+    assert item.metadata == {"x": 1}
+
+
+def test_memory_service_recall_returns_matching_items_without_session(tmp_path) -> None:
+    service = MemoryService(store=MemoryStore(tmp_path / "memory.json"), policy=MemoryPolicy())
+    service.remember("NOVA project memory", memory_type="project", tags=["nova"])
+    service.remember("other")
+
+    results = service.recall("NOVA", memory_types=["project"], tags=["nova"])
+
+    assert [item.content for item in results] == ["NOVA project memory"]
+
+
+def test_memory_service_enforces_policy(tmp_path) -> None:
+    class DenyWritePolicy(MemoryPolicy):
+        def can_write(self, memory_item, identity=None, context=None):
+            return False
+
+    service = MemoryService(store=MemoryStore(tmp_path / "memory.json"), policy=DenyWritePolicy())
+
+    with pytest.raises(MemoryPermissionError):
+        service.remember("blocked")
+
+
+def test_memory_service_audits_writes_and_reads_if_logger_exists(tmp_path) -> None:
+    class FakeAuditLogger:
+        def __init__(self):
+            self.records = []
+
+        def log(self, record):
+            self.records.append(record)
+
+    logger = FakeAuditLogger()
+    service = MemoryService(store=MemoryStore(tmp_path / "memory.json"), policy=MemoryPolicy(), audit_logger=logger)
+
+    service.remember("hello")
+    service.recall("hello")
+
+    assert "memory_written" in [record.action for record in logger.records]
+    assert "memory_read_completed" in [record.action for record in logger.records]
+
+
+def test_can_use_for_cloud_returns_false_for_private_sensitive_memory(tmp_path) -> None:
+    service = MemoryService(store=MemoryStore(tmp_path / "memory.json"), policy=MemoryPolicy())
+    private = service.remember("private", privacy_level="private")
+    sensitive = service.remember("sensitive", privacy_level="sensitive")
+
+    assert service.can_use_for_cloud(private.id) is False
+    assert service.can_use_for_cloud(sensitive.id) is False

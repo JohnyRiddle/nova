@@ -127,6 +127,7 @@ class MemoryGraphService:
         }
 
     def stats(self) -> dict[str, Any]:
+        self._ensure_enabled()
         nodes = self.storage.load_nodes()
         edges = self.storage.load_edges()
         return {

@@ -24,6 +24,7 @@ class RuntimeService:
     async def status(self) -> RuntimeStatusResponse:
         node = self.runtime.node
         state_status = self.runtime.portable_state.status() if self.runtime.portable_state is not None else {}
+        state_summary = self._state_summary()
         return RuntimeStatusResponse(
             runtime_id=node.runtime_id,
             node_type=node.node_type,
@@ -35,7 +36,51 @@ class RuntimeService:
             capabilities=["chat", "voice", "memory", "permissions", "plugins"],
             state_categories=state_status.get("state_categories", []),
             llm=await self._llm_status(),
+            orchestration_enabled=self.runtime.agent_orchestrator is not None,
+            available_agents=self._available_agents(),
+            routing_strategy=self.runtime.settings.llm.routing.default_strategy,
+            cloud_fallback_enabled=self.runtime.settings.llm.routing.allow_cloud_fallback,
+            task_graph_enabled=self.runtime.settings.tasks.task_graph_enabled,
+            deterministic_planning=self.runtime.settings.tasks.deterministic_planning,
+            parallel_execution=self.runtime.settings.tasks.parallel_execution,
+            stop_on_failure=self.runtime.settings.tasks.stop_on_failure,
+            task_graph_max_nodes=self.runtime.settings.tasks.max_nodes,
+            memory_enabled=self.runtime.settings.memory.enabled,
+            memory_backend=self.runtime.settings.memory.storage_backend,
+            memory_local_only_by_default=self.runtime.settings.memory.local_only_by_default,
+            memory_cloud_context_allowed=self.runtime.settings.memory.allow_cloud_memory_context,
+            state_enabled=state_summary["state_enabled"],
+            latest_snapshot=state_summary["latest_snapshot"],
+            backup_count=state_summary["backup_count"],
+            recovery_available=state_summary["recovery_available"],
+            integrity_status=state_summary["integrity_status"],
         )
+
+    def _state_summary(self) -> dict:
+        if self.runtime.state_service is None:
+            return {
+                "state_enabled": False,
+                "latest_snapshot": None,
+                "backup_count": 0,
+                "recovery_available": False,
+                "integrity_status": {"valid": True, "errors": [], "warnings": ["State service unavailable."], "checked_files": 0},
+            }
+        try:
+            return self.runtime.state_service.get_runtime_summary()
+        except Exception:
+            return {
+                "state_enabled": False,
+                "latest_snapshot": None,
+                "backup_count": 0,
+                "recovery_available": False,
+                "integrity_status": {"valid": False, "errors": ["State summary failed."], "warnings": [], "checked_files": 0},
+            }
+
+    def _available_agents(self) -> list[str]:
+        orchestrator = self.runtime.agent_orchestrator
+        if orchestrator is None:
+            return []
+        return [agent.name for agent in orchestrator.registry.list_agents()]
 
     async def _llm_status(self) -> LLMStatus:
         settings = self.runtime.settings

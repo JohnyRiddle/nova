@@ -2,7 +2,8 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "NOVA",
   "version": "0.1.0",
-  "identifier": "ai.nova.desktop-shell",
+  "identifier": "com.nova.desktop",
+  "mainBinaryName": "NOVA",
   "build": {
     "beforeDevCommand": "npm run dev",
     "beforeBuildCommand": "npm run build",
@@ -12,6 +13,7 @@
   "app": {
     "windows": [
       {
+        "label": "main",
         "title": "NOVA",
         "width": 1280,
         "height": 800,
@@ -26,7 +28,21 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
-    "icon": []
+    "targets": ["nsis"],
+    "publisher": "NOVA",
+    "shortDescription": "NOVA local-first desktop shell",
+    "longDescription": "NOVA Desktop Shell is a local-first desktop control client for the NOVA runtime.",
+    "icon": ["icons/icon.ico"],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "skip"
+      },
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "installMode": "currentUser",
+        "displayLanguageSelector": false
+      }
+    }
   }
 }

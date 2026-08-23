@@ -53,4 +53,5 @@ def test_sensitive_memory_not_shared_with_cloud() -> None:
 
     assert not governance.can_share_with_cloud(make_item(sensitivity=MemorySensitivity.SENSITIVE))
     assert not governance.can_share_with_cloud(make_item(sensitivity=MemorySensitivity.CRITICAL))
-    assert governance.can_share_with_cloud(make_item(sensitivity=MemorySensitivity.PRIVATE))
+    assert not governance.can_share_with_cloud(make_item(sensitivity=MemorySensitivity.PRIVATE))
+    assert governance.can_share_with_cloud(make_item(sensitivity=MemorySensitivity.INTERNAL))

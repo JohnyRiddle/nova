@@ -43,6 +43,36 @@ def test_health_works(tmp_path) -> None:
     assert response.json() == {"status": "ok"}
 
 
+def test_local_cors_preflight_allows_desktop_shell_origin(tmp_path) -> None:
+    client, _, _ = make_client(tmp_path)
+
+    response = client.options(
+        "/health",
+        headers={
+            "Origin": "http://127.0.0.1:1420",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+
+    assert response.status_code in {200, 204}
+    assert response.headers["access-control-allow-origin"] == "http://127.0.0.1:1420"
+    assert "GET" in response.headers["access-control-allow-methods"]
+
+
+def test_cors_does_not_allow_remote_origin(tmp_path) -> None:
+    client, _, _ = make_client(tmp_path)
+
+    response = client.options(
+        "/health",
+        headers={
+            "Origin": "http://evil.example.com",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+
+    assert response.headers.get("access-control-allow-origin") is None
+
+
 def test_runtime_status_works(tmp_path) -> None:
     client, _, runtime = make_client(tmp_path)
 
@@ -94,7 +124,7 @@ def test_empty_message_rejected(tmp_path) -> None:
 def test_too_long_message_rejected(tmp_path) -> None:
     client, _, _ = make_client(tmp_path)
 
-    response = client.post("/chat", json={"message": "x" * 4001})
+    response = client.post("/chat", json={"message": "x" * 12001})
 
     assert response.status_code == 422
 

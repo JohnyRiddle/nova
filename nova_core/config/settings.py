@@ -8,7 +8,7 @@ from typing import Any
 from enum import StrEnum
 
 import yaml
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class IdentitySettings(BaseModel):
@@ -31,6 +31,15 @@ class SecuritySettings(BaseModel):
     require_confirmation_for_high_risk: bool = True
 
 
+class LLMRoutingSettings(BaseModel):
+    """Local-first model routing policy."""
+
+    default_strategy: str = "local_first"
+    allow_cloud_fallback: bool = False
+    require_confirmation_for_cloud: bool = True
+    private_tasks_local_only: bool = True
+
+
 class LLMSettings(BaseModel):
     """LLM provider settings."""
 
@@ -42,6 +51,7 @@ class LLMSettings(BaseModel):
     temperature: float = 0.3
     max_prompt_chars: int = 12000
     allow_cloud: bool = False
+    routing: LLMRoutingSettings = Field(default_factory=LLMRoutingSettings)
 
 
 class OllamaSettings(BaseModel):
@@ -162,6 +172,13 @@ class MemorySettings(BaseModel):
     """Local JSON memory settings."""
 
     enabled: bool = True
+    storage_backend: str = "json"
+    local_only_by_default: bool = True
+    audit_reads: bool = True
+    audit_writes: bool = True
+    default_privacy_level: str = "private"
+    default_retention_policy: str = "persistent"
+    allow_cloud_memory_context: bool = False
     storage_path: Path = Path("./data/memory/memory.json")
     require_confirmation_for_write: bool = True
     require_confirmation_for_sensitive: bool = True
@@ -172,11 +189,47 @@ class AgentsSettings(BaseModel):
     """Agent runtime settings."""
 
     enabled: bool = True
+    orchestration_enabled: bool = True
+    default_agent: str = "general_agent"
     default_planner: str = "planner"
     allow_system_agent: bool = False
     enabled_agents: list[str] = Field(
         default_factory=lambda: ["planner", "memory", "voice", "security", "system", "plugin"]
     )
+
+
+class TaskGraphSettings(BaseModel):
+    """Local deterministic task graph settings."""
+
+    task_graph_enabled: bool = True
+    deterministic_planning: bool = True
+    parallel_execution: bool = False
+    stop_on_failure: bool = True
+    graph_enabled: bool = True
+    max_nodes: int = 24
+
+    @model_validator(mode="before")
+    @classmethod
+    def _sync_legacy_graph_enabled(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            if "task_graph_enabled" not in data and "graph_enabled" in data:
+                data = {**data, "task_graph_enabled": data["graph_enabled"]}
+            if "graph_enabled" not in data and "task_graph_enabled" in data:
+                data = {**data, "graph_enabled": data["task_graph_enabled"]}
+        return data
+
+
+class StateSettings(BaseModel):
+    """Local state, backup, and recovery settings."""
+
+    enabled: bool = True
+    auto_backup: bool = True
+    startup_snapshot: bool = True
+    shutdown_snapshot: bool = True
+    max_backups: int = 10
+    integrity_checks: bool = True
+    recovery_enabled: bool = True
+    atomic_writes: bool = True
 
 
 class AllowedAppSettings(BaseModel):
@@ -395,6 +448,8 @@ class AppSettings(BaseModel):
     tts: TTSSettings = Field(default_factory=TTSSettings)
     memory: MemorySettings = Field(default_factory=MemorySettings)
     agents: AgentsSettings = Field(default_factory=AgentsSettings)
+    tasks: TaskGraphSettings = Field(default_factory=TaskGraphSettings)
+    state: StateSettings = Field(default_factory=StateSettings)
     system: SystemSettings = Field(default_factory=SystemSettings)
     tools: ToolsSettings = Field(default_factory=ToolsSettings)
     plugins: PluginsSettings = Field(default_factory=PluginsSettings)

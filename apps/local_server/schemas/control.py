@@ -25,6 +25,8 @@ class ControlConfig(BaseModel):
 class ControlHealthFull(BaseModel):
     status: str
     checks: dict[str, Any]
+    tools_registered: int | None = None
+    capabilities_registered: int | None = None
 
 
 class ControlAuditEvent(BaseModel):

@@ -9,9 +9,20 @@ from apps.local_server.services.control_service import ControlPanelService
 from apps.local_server.services.runtime_service import RuntimeService
 
 
+LOCAL_CORS_ORIGINS = [
+    "http://127.0.0.1:1420",
+    "http://localhost:1420",
+    "http://127.0.0.1:5173",
+    "http://localhost:5173",
+    "tauri://localhost",
+    "http://tauri.localhost",
+]
+
+
 def create_app(settings: AppSettings | None = None, runtime: ServerRuntime | None = None):
     try:
         from fastapi import FastAPI
+        from fastapi.middleware.cors import CORSMiddleware
     except ImportError as exc:
         raise RuntimeError("FastAPI is not installed. Install nova-ai[server].") from exc
 
@@ -27,6 +38,13 @@ def create_app(settings: AppSettings | None = None, runtime: ServerRuntime | Non
 
     runtime = runtime or build_server_runtime(settings)
     app = FastAPI(title="NOVA Runtime API Node", version="0.1.0")
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=LOCAL_CORS_ORIGINS,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["*"],
+    )
     app.state.nova_runtime = runtime
     runtime_service = RuntimeService(runtime)
     app.state.runtime_service = runtime_service
